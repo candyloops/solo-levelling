@@ -1,5 +1,5 @@
 import { AssignmentManager } from '../components/game/AssignmentManager.js';
-import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useGame } from '../store/GameContext.js';
 import { selectDailyQuestsStatus, selectPackagesStatus } from '../store/selectors.js';
@@ -19,16 +19,21 @@ export const QuestsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { state, dispatch, now } = useGame();
 
-  const currentTab = searchParams.get('tab') || 'daily';
+  const pkgParam = searchParams.get('pkg');
+  const hasValidPkgParam = Boolean(pkgParam && QUEST_PACKAGES.some(p => p.id === pkgParam));
+  const currentTab = hasValidPkgParam ? 'packages' : (searchParams.get('tab') || 'daily');
   const pageRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
+  const handledPkgRef = useRef<string | null>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const [highlightedPkgId, setHighlightedPkgId] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     const page = pageRef.current;
     const header = document.querySelector<HTMLElement>('.app-shell header');
     if (!page || !header) return;
     const syncTop = () => {
-      page.style.setProperty('--quests-sticky-top', `${Math.round(header.getBoundingClientRect().height)}px`);
+      page.style.setProperty('--quests-sticky-top', `${Math.ceil(header.getBoundingClientRect().height)}px`);
     };
     syncTop();
     const observer = new ResizeObserver(syncTop);
@@ -69,28 +74,33 @@ export const QuestsPage: React.FC = () => {
   const [selectedQuest, setSelectedQuest] = useState<any | null>(null);
 
   const setTab = (tab: string) => {
-    searchParams.set('tab', tab);
-    searchParams.delete('cat');
-    searchParams.delete('diff');
-    setSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams);
+    next.set('tab', tab);
+    next.delete('cat');
+    next.delete('diff');
+    next.delete('pkg');
+    setSearchParams(next);
   };
 
   const setQuery = (q: string) => {
-    if (q) searchParams.set('q', q);
-    else searchParams.delete('q');
-    setSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams);
+    if (q) next.set('q', q);
+    else next.delete('q');
+    setSearchParams(next);
   };
 
   const setCategory = (cat: string) => {
-    if (cat !== 'all') searchParams.set('cat', cat);
-    else searchParams.delete('cat');
-    setSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams);
+    if (cat !== 'all') next.set('cat', cat);
+    else next.delete('cat');
+    setSearchParams(next);
   };
 
   const setDifficulty = (diff: string) => {
-    if (diff !== 'all') searchParams.set('diff', diff);
-    else searchParams.delete('diff');
-    setSearchParams(searchParams);
+    const next = new URLSearchParams(searchParams);
+    if (diff !== 'all') next.set('diff', diff);
+    else next.delete('diff');
+    setSearchParams(next);
   };
 
   const dailyStatus = selectDailyQuestsStatus(state, now);
@@ -431,6 +441,90 @@ export const QuestsPage: React.FC = () => {
     return groups;
   }, [isGroupedTab, currentTab, displayedQuests, dailyStatus.completedCount, dailyStatus.totalCount, packagesStatus]);
 
+  const isTargetGroupVisible = Boolean(pkgParam && questGroups.some(g => g.key === pkgParam));
+  const hasActiveFilters = Boolean(searchQuery.trim() || filterCategory !== 'all' || filterDifficulty !== 'all');
+  const needsTabSync = Boolean(pkgParam && hasValidPkgParam && searchParams.get('tab') !== 'packages');
+
+  useEffect(() => {
+    if (!pkgParam || !hasValidPkgParam) {
+      handledPkgRef.current = null;
+      setHighlightedPkgId(null);
+      return;
+    }
+
+    if (handledPkgRef.current === pkgParam) {
+      return;
+    }
+
+    if (needsTabSync || (hasActiveFilters && !isTargetGroupVisible)) {
+      const next = new URLSearchParams(searchParams);
+      next.set('tab', 'packages');
+      if (hasActiveFilters && !isTargetGroupVisible) {
+        next.delete('q');
+        next.delete('cat');
+        next.delete('diff');
+      }
+      setSearchParams(next, { replace: true });
+      return;
+    }
+
+    if (!isTargetGroupVisible) {
+      return;
+    }
+
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        const groupEl = document.getElementById(`pkg-group-${pkgParam}`);
+        if (!groupEl) return;
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const behavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+        const headerEl = document.querySelector<HTMLElement>('.app-shell header');
+        const stickyTop =
+          (headerEl ? Math.ceil(headerEl.getBoundingClientRect().height) : 0) ||
+          Number.parseFloat(pageRef.current?.style.getPropertyValue('--quests-sticky-top') || '') ||
+          61;
+
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + groupEl.getBoundingClientRect().top - stickyTop),
+          behavior,
+        });
+        handledPkgRef.current = pkgParam;
+
+        setHighlightedPkgId(pkgParam);
+        if (highlightTimerRef.current !== null) {
+          window.clearTimeout(highlightTimerRef.current);
+        }
+        highlightTimerRef.current = window.setTimeout(() => {
+          setHighlightedPkgId(prev => (prev === pkgParam ? null : prev));
+          highlightTimerRef.current = null;
+        }, 1500);
+      });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+    };
+  }, [
+    pkgParam,
+    hasValidPkgParam,
+    isTargetGroupVisible,
+    hasActiveFilters,
+    needsTabSync,
+    searchParams,
+    setSearchParams,
+  ]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
   // Derived groups for clean UI sectioning and metrics
   const pendingQuests = useMemo(
     () => displayedQuests.filter(q => q.status !== 'completed'),
@@ -676,7 +770,13 @@ export const QuestsPage: React.FC = () => {
       ) : isGroupedTab ? (
         <div className="quest-groups-list">
           {questGroups.map(group => (
-            <section key={group.key} className="quest-group" aria-label={group.label}>
+            <section
+              key={group.key}
+              id={`pkg-group-${group.key}`}
+              className={`quest-group${highlightedPkgId === group.key ? ' is-highlighted' : ''}`}
+              style={{ '--group-rgb': group.rgb } as React.CSSProperties}
+              aria-label={group.label}
+            >
               <div className="quest-group-header">
                 <h2
                   className="inline-flex items-center gap-2 min-w-0 max-w-[calc(100%-28px)] text-caption sm:text-body font-bold leading-snug"
@@ -701,7 +801,7 @@ export const QuestsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 min-w-0">
+              <div className="relative z-[1] grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 min-w-0">
                 {group.quests.map(renderQuestCard)}
               </div>
             </section>

@@ -1,4 +1,4 @@
-# SOLO LEVELLING — READY TO BECOME BETTER?
+# SOLO LEVELING — READY TO BECOME BETTER?
 
 > **Web App To-Do RPG Dành Cho Sinh Viên Đại Học**  
 > Biến việc học, thói quen và đồ án đại học thành những chuỗi nhiệm vụ RPG kịch tính. Nhận XP, lên cấp, duy trì streak và mở khóa ngoại trang độc bản!
@@ -7,7 +7,7 @@
 
 ## 1. GIỚI THIỆU DỰ ÁN
 
-**SOLO LEVELLING** là nền tảng quản lý mục tiêu học tập và phát triển cá nhân theo phong cách game nhập vai (RPG Gamification). Người dùng vào vai một sinh viên đang từng ngày "thăng cấp" cuộc sống:
+**SOLO LEVELING** là nền tảng quản lý mục tiêu học tập và phát triển cá nhân theo phong cách game nhập vai (RPG Gamification). Người dùng vào vai một sinh viên đang từng ngày "thăng cấp" cuộc sống:
 - **7 Daily Quests mặc định:** Mở lại vào đúng 00:00 hằng ngày giúp duy trì nhịp độ sinh hoạt và học tập (Pomodoro 25 phút, uống nước, dọn bàn, vận động nhẹ, nhìn lại ngày...).
 - **7 Quest Packages chuyên sâu:** Các chuỗi nhiệm vụ có cấu trúc (Master Python, Gym Rat, Nerd Mode, AI HCMUS-ER, Touch Grass, Main Character Arc, Deadline Survivor). Nhiệm vụ đầu tiên của mỗi gói luôn được chơi thử MIỄN PHÍ.
 - **Campus Map (Bản đồ trường học):** 9 địa điểm trực quan tương ứng với các lĩnh vực, tích lũy độ thân quen từng khu vực và gợi ý "Hot spot" hằng ngày.

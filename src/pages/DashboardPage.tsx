@@ -13,6 +13,7 @@ import {
   selectAchievementProgress,
   selectActiveEvents,
 } from '../store/selectors.js';
+import { getCampusHotspot } from '../domain/locations.js';
 import { getQuestThemeColors } from '../domain/themeColors.js';
 import { CharacterStage } from '../components/game/CharacterStage.js';
 import { QuestCard } from '../components/game/QuestCard.js';
@@ -33,6 +34,8 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock3,
+  MapPin,
+  ArrowRight,
 } from 'lucide-react';
 
 export const DashboardPage: React.FC = () => {
@@ -69,6 +72,8 @@ export const DashboardPage: React.FC = () => {
 
   // Top running active event
   const runningEvent = activeEvents.find(e => e.isActive);
+  // Campus hotspot suggestion for today
+  const hotspot = getCampusHotspot(state, now);
 
   return (
     <div className="dashboard space-y-6 sm:space-y-7">
@@ -384,15 +389,46 @@ export const DashboardPage: React.FC = () => {
         {/* Your Questlines (Active packages) */}
         <div className="overview-support space-y-5">
 
+      {/* Campus Hotspot Suggestion */}
+      <Card
+        variant="glow"
+        className="p-4 border-rose-400/40! bg-gradient-to-r from-[#2A1530] to-[#131D38] shadow-[0_0_20px_-3px_rgba(244,63,94,0.32),inset_0_0_12px_rgba(244,63,94,0.14)]!"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0 sm:flex-1">
+            <div className="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-400/50 flex items-center justify-center text-rose-300 shrink-0">
+              <MapPin className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="text-caption font-bold text-rose-400 uppercase font-pixel tracking-wider">
+                Hôm Nay Nên Ghé Đâu?
+              </div>
+              <div className="text-body font-bold text-slate-100">
+                {hotspot.name} ({hotspot.recommendedTime})
+              </div>
+              <p className="text-caption text-slate-300 leading-relaxed">
+                {hotspot.lore}
+              </p>
+            </div>
+          </div>
+
+          <Link to={`/play/map?loc=${encodeURIComponent(hotspot.id)}`} className="block w-full sm:w-auto sm:shrink-0">
+            <Button variant="rose" size="sm" icon={<ArrowRight className="w-4 h-4" />} className="w-full sm:w-auto">
+              Ghé thăm ngay
+            </Button>
+          </Link>
+        </div>
+      </Card>
+
       {/* Running Event Banner if active */}
       {runningEvent && (
         <Card variant="glow" className="p-4 border-amber-400/35 bg-gradient-to-r from-[#1C1A3B] to-[#131D38]">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3 min-w-0 sm:flex-1">
               <div className="w-10 h-10 rounded-xl bg-amber-950/80 border border-amber-500/50 flex items-center justify-center text-amber-400 shrink-0">
                 <Calendar className="w-5 h-5" />
               </div>
-              <div>
+              <div className="min-w-0 flex-1">
                 <div className="text-caption font-bold text-amber-400 uppercase font-pixel tracking-wider">
                   Sự Kiện Đang Diễn Ra (Còn {runningEvent.daysRemaining} ngày)
                 </div>
@@ -405,8 +441,8 @@ export const DashboardPage: React.FC = () => {
               </div>
             </div>
 
-            <Link to="/play/events">
-              <Button variant="gold" size="sm">
+            <Link to="/play/events" className="block w-full sm:w-auto sm:shrink-0">
+              <Button variant="gold" size="sm" className="w-full sm:w-auto">
                 Tham gia sự kiện
               </Button>
             </Link>
@@ -481,7 +517,13 @@ export const DashboardPage: React.FC = () => {
                     <span className="text-caption text-slate-400">
                       Đã nhận: <strong className="text-violet-300">{p.xpEarnedSoFar} XP</strong>
                     </span>
-                    <Link to={`/packages/${p.pkg.id}`}>
+                    <Link
+                      to={
+                        p.isCompleted
+                          ? `/packages/${p.pkg.id}`
+                          : `/play/quests?tab=packages&pkg=${encodeURIComponent(p.pkg.id)}`
+                      }
+                    >
                       <Button variant="secondary" size="sm">
                         {p.isCompleted ? 'Xem lại' : 'Tiếp tục chuỗi'}
                       </Button>

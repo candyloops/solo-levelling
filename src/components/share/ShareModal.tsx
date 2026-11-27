@@ -20,9 +20,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedText, setCopiedText] = useState(false);
 
-  const currentUrl = typeof window !== 'undefined' ? window.location.href.split('#')[0] : 'https://solo-levelling.app';
+  const currentUrl = typeof window !== 'undefined' ? window.location.href.split('#')[0] : 'https://solo-leveling.app';
 
-  const shareText = `Mình đang Level ${levelProg.level} (${levelProg.title}) với chuỗi Streak ${streak.currentStreak} ngày trên SOLO LEVELLING! Cùng vào cày quest đại học với mình nhé: ${currentUrl}`;
+  const shareText = `Mình đang Level ${levelProg.level} (${levelProg.title}) với chuỗi Streak ${streak.currentStreak} ngày trên SOLO LEVELING! Cùng vào cày quest đại học với mình nhé: ${currentUrl}`;
 
   useEffect(() => {
     if (isOpen) {
@@ -55,7 +55,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
     if (navigator.share) {
       navigator
         .share({
-          title: 'SOLO LEVELLING - READY TO BECOME BETTER?',
+          title: 'SOLO LEVELING - READY TO BECOME BETTER?',
           text: shareText,
           url: currentUrl,
         })
@@ -69,7 +69,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
         {/* QR Code Canvas */}
         <div className="p-3 bg-[#0D152C] border-2 border-indigo-400/35 rounded-2xl shadow-xl flex items-center justify-center">
           {qrDataUrl ? (
-            <img src={qrDataUrl} alt="QR Code ứng dụng SOLO LEVELLING" className="w-48 h-48 rounded-lg" />
+            <img src={qrDataUrl} alt="QR Code ứng dụng SOLO LEVELING" className="w-48 h-48 rounded-lg" />
           ) : (
             <div className="w-48 h-48 flex items-center justify-center text-caption text-slate-500 font-pixel">
               Đang tạo mã QR...

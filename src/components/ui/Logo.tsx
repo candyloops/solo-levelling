@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { BRAND } from '../../config/brand.js';
 
 interface LogoProps {
@@ -8,6 +8,7 @@ interface LogoProps {
 }
 
 export const Logo: React.FC<LogoProps> = ({ size = 'md', showSlogan = false, className = '' }) => {
+  const gradientId = `logoGradient-${useId().replace(/:/g, '')}`;
   const iconSizes = {
     sm: 'w-7 h-7',
     md: 'w-9 h-9',
@@ -43,12 +44,12 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', showSlogan = false, cla
           {/* Ascending Solo Levelling Arrow */}
           <path
             d="M24 13 L33 24 L27 24 L27 34 L21 34 L21 24 L15 24 Z"
-            fill="url(#logoGradient)"
+            fill={`url(#${gradientId})`}
           />
           {/* Glowing Rune Core Point */}
           <circle cx="24" cy="13" r="2.5" fill="#FFFFFF" />
           <defs>
-            <linearGradient id="logoGradient" x1="15" y1="34" x2="33" y2="13" gradientUnits="userSpaceOnUse">
+            <linearGradient id={gradientId} x1="15" y1="34" x2="33" y2="13" gradientUnits="userSpaceOnUse">
               <stop stopColor="#2DD4BF" />
               <stop offset="0.5" stopColor="#818CF8" />
               <stop offset="1" stopColor="#FBBF24" />

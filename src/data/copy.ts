@@ -101,7 +101,7 @@ export const COPY = {
   },
   characterSelect: {
     title: 'Chọn nhân vật đồng hành',
-    subtitle: 'Hãy chọn bạn đồng hành để bắt đầu hành trình Solo Levelling!',
+    subtitle: 'Hãy chọn bạn đồng hành để bắt đầu hành trình Solo Leveling!',
     nicknameLabel: 'Biệt danh của bạn',
     nicknamePlaceholder: 'Nhập biệt danh (VD: Nam, Mai, Minh, Hoàng...)',
     confirm: 'Sẵn sàng nhập cuộc',

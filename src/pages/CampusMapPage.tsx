@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { useGame } from '../store/GameContext.js';
 import { CAMPUS_LOCATIONS, LocationDef } from '../data/locations.js';
@@ -42,6 +42,11 @@ interface CampusMapPageProps {
 }
 
 export const CampusMapPage: React.FC<CampusMapPageProps> = ({ defaultView }) => {
+  const svgUid = useId().replace(/:/g, '');
+  const grassPatternId = `campusGrass-${svgUid}`;
+  const pathGradientId = `pathGradient-${svgUid}`;
+  const playerPinFilterId = `playerPinTransparency-${svgUid}`;
+  const buildingPinClipId = `buildingPinClip-${svgUid}`;
   const [searchParams, setSearchParams] = useSearchParams();
   const { state, dispatch, now } = useGame();
 
@@ -559,33 +564,33 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ defaultView }) => 
             >
               <defs>
                 {/* Grass Background Pattern */}
-                <pattern id="campusGrass" width="40" height="40" patternUnits="userSpaceOnUse">
+                <pattern id={grassPatternId} width="40" height="40" patternUnits="userSpaceOnUse">
                   <rect width="40" height="40" fill="#0B1124" />
                   <circle cx="10" cy="10" r="1.5" fill="#1A2952" />
                   <circle cx="30" cy="30" r="1.5" fill="#1A2952" />
                 </pattern>
                 {/* Pathway texture */}
-                <linearGradient id="pathGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient id={pathGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#1D2B57" />
                   <stop offset="100%" stopColor="#131D38" />
                 </linearGradient>
                 {/* Remove the black background of the provided red pin while retaining its red pixels. */}
-                <filter id="playerPinTransparency" colorInterpolationFilters="sRGB">
+                <filter id={playerPinFilterId} colorInterpolationFilters="sRGB">
                   <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 0 0 0 0" />
                 </filter>
                 {/* Clip path for building pin avatar - fills frame with subtle rounded corners */}
-                <clipPath id="buildingPinClip">
+                <clipPath id={buildingPinClipId}>
                   <rect x="-26" y="-26" width="52" height="52" rx="15" />
                 </clipPath>
               </defs>
 
               {/* Background */}
-              <rect width="800" height="480" fill="url(#campusGrass)" />
+              <rect width="800" height="480" fill={`url(#${grassPatternId})`} />
 
               {/* Campus Walkways */}
               <path
                 d="M 400 45 L 400 180 L 230 130 L 150 320 L 280 400 L 390 310 L 510 400 L 650 300 L 580 140 L 400 180 L 390 310"
-                stroke="url(#pathGradient)"
+                stroke={`url(#${pathGradientId})`}
                 strokeWidth="18"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -653,7 +658,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ defaultView }) => 
                     />
 
                     {/* Building Inner Avatar - Zoomed in to bleed completely and fill entire pin frame */}
-                    <g clipPath="url(#buildingPinClip)">
+                    <g clipPath={`url(#${buildingPinClipId})`}>
                       {loc.avatarFile ? (
                         <image
                           href={getAvatarUrl(loc.avatarFile)}
@@ -768,7 +773,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ defaultView }) => 
                     }`}
                   >
                     <svg className="map-player-pin" viewBox="190 250 1040 1470" aria-label="Vị trí của bạn">
-                      <image href={`${baseUrl}/assets/map/player-pin.png`} x="0" y="0" width="1414" height="2000" filter="url(#playerPinTransparency)" preserveAspectRatio="none" />
+                      <image href={`${baseUrl}/assets/map/player-pin.png`} x="0" y="0" width="1414" height="2000" filter={`url(#${playerPinFilterId})`} preserveAspectRatio="none" />
                     </svg>
                   </div>
                 </foreignObject>

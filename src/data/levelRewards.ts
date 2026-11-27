@@ -71,7 +71,7 @@ export const LEVEL_REWARDS: LevelRewardDef[] = [
     // CHỖ THAY ẢNH THẬT:
     gameImage: '/assets/rewards/game_zzz.svg',
     description:
-      'Viện trợ điều tra viên đặc nhiệm cấp cao gồm 600 Polychrome, 10 Băng Ghi Hình và 100.000 Denny. Đặc quyền dành riêng cho thợ săn Lỗ Hổng đạt cấp bậc danh giá trong hệ thống Solo Levelling.',
+      'Viện trợ điều tra viên đặc nhiệm cấp cao gồm 600 Polychrome, 10 Băng Ghi Hình và 100.000 Denny. Đặc quyền dành riêng cho thợ săn Lỗ Hổng đạt cấp bậc danh giá trong hệ thống Solo Leveling.',
     // CHỖ THAY GIFTCODE THẬT:
     giftcode: 'SOLO-LV20-ZZZ-LEGEND',
   },

@@ -120,16 +120,16 @@ export const QuestCard: React.FC<QuestCardProps> = ({
 
   return (
     <Card
-      variant={isBoss ? 'gold' : isCompleted ? 'surface' : 'interactive'}
+      variant={isCompleted ? 'surface' : isBoss ? 'gold' : 'interactive'}
       data-status={status}
       className={`quest-card overflow-hidden p-5 transition-all duration-200 ${
         hasThemedBorder
-          ? `themed-gradient-card ${isCompleted ? 'opacity-90' : ''}`
+          ? 'themed-gradient-card'
           : `border-l-4 ${
-              isBoss
+              isCompleted
+                ? 'border-l-slate-500/40'
+                : isBoss
                 ? 'border-l-amber-400'
-                : isCompleted
-                ? 'border-l-emerald-500 opacity-80'
                 : status === 'in_progress'
                 ? 'border-l-amber-500'
                 : 'border-l-violet-500'
@@ -152,25 +152,40 @@ export const QuestCard: React.FC<QuestCardProps> = ({
           <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
             {sourceLabel && (
               <span
-                className="quest-source-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-caption font-semibold max-w-full min-w-0"
-                style={{
-                  color: badgeAccent,
-                  backgroundColor: `rgba(${badgeRgb}, 0.12)`,
-                  border: `1px solid rgba(${badgeRgb}, 0.35)`,
-                }}
+                className="quest-source-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-caption font-semibold max-w-full min-w-0 transition-colors"
+                style={
+                  isCompleted
+                    ? {
+                        color: '#94A3B8',
+                        backgroundColor: 'rgba(148, 163, 184, 0.08)',
+                        border: '1px solid rgba(148, 163, 184, 0.22)',
+                      }
+                    : {
+                        color: badgeAccent,
+                        backgroundColor: `rgba(${badgeRgb}, 0.12)`,
+                        border: `1px solid rgba(${badgeRgb}, 0.35)`,
+                      }
+                }
               >
                 <span
                   aria-hidden="true"
                   className="w-1.5 h-1.5 rounded-full shrink-0"
-                  style={{ backgroundColor: badgeAccent }}
+                  style={{ backgroundColor: isCompleted ? '#64748B' : badgeAccent }}
                 />
                 <span className="truncate">{sourceLabel}</span>
               </span>
             )}
-            <span className="text-caption font-semibold text-violet-300 uppercase tracking-wider">
+            <span
+              className={`text-caption font-semibold uppercase tracking-wider ${
+                isCompleted ? 'text-slate-400/80' : 'text-violet-300'
+              }`}
+            >
               {category}
             </span>
-            <DifficultyBadge difficulty={difficulty} />
+            <DifficultyBadge
+              difficulty={difficulty}
+              className={isCompleted ? 'grayscale opacity-70 shadow-none!' : ''}
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -179,7 +194,13 @@ export const QuestCard: React.FC<QuestCardProps> = ({
                 Làm lại (0 XP)
               </span>
             ) : (
-              <span className="px-2 py-0.5 rounded-full bg-violet-950/80 border border-violet-500/40 text-violet-200 text-caption font-bold font-pixel">
+              <span
+                className={`px-2 py-0.5 rounded-full border text-caption font-bold font-pixel ${
+                  isCompleted
+                    ? 'bg-slate-800/70 border-slate-600/40 text-slate-400'
+                    : 'bg-violet-950/80 border-violet-500/40 text-violet-200'
+                }`}
+              >
                 +{xp} XP
               </span>
             )}
@@ -190,23 +211,31 @@ export const QuestCard: React.FC<QuestCardProps> = ({
         {/* Quest Title & Description */}
         <div
           onClick={onClickDetail}
-          className="cursor-pointer group select-none"
+          className="quest-card-body cursor-pointer group select-none"
           role="button"
           tabIndex={0}
           onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClickDetail?.(); } }}
         >
           <div className="flex items-center justify-between">
             <h4
-              className={`font-bold font-heading text-lg group-hover:text-violet-300 transition-colors flex items-center gap-1.5 ${
-                isCompleted ? 'line-through text-slate-400' : 'text-slate-100'
+              className={`font-bold font-heading text-lg transition-colors flex items-center gap-1.5 ${
+                isCompleted
+                  ? 'line-through text-slate-400 group-hover:text-slate-300'
+                  : 'text-slate-100 group-hover:text-violet-300'
               }`}
             >
-              {isBoss && <span className="text-amber-400">👑</span>}
+              {isBoss && (
+                <span className={isCompleted ? 'text-slate-400 grayscale' : 'text-amber-400'}>👑</span>
+              )}
               <span>{name}</span>
             </h4>
-            <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-violet-300 transition-transform group-hover:translate-x-0.5 shrink-0" />
+            <ChevronRight
+              className={`w-4 h-4 text-slate-500 transition-transform group-hover:translate-x-0.5 shrink-0 ${
+                isCompleted ? 'group-hover:text-slate-300' : 'group-hover:text-violet-300'
+              }`}
+            />
           </div>
-          <p className="text-body text-slate-400 mt-2 leading-relaxed">
+          <p className={`text-body mt-2 leading-relaxed ${isCompleted ? 'text-slate-400/75' : 'text-slate-400'}`}>
             {description}
           </p>
         </div>
@@ -261,7 +290,11 @@ export const QuestCard: React.FC<QuestCardProps> = ({
         )}
 
         {/* Action Button Row */}
-        <div className="quest-actions flex items-center justify-end gap-2 pt-2 border-t border-indigo-200/15 flex-wrap">
+        <div
+          className={`quest-actions flex items-center justify-end gap-2 pt-2 border-t flex-wrap ${
+            isCompleted ? 'border-slate-500/15' : 'border-indigo-200/15'
+          }`}
+        >
           {onClickDetail && (
             <Button
               variant="ghost"

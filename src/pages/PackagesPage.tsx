@@ -253,7 +253,7 @@ export const PackagesPage: React.FC = () => {
                 </Link>
 
                 {isOwned ? (
-                  <Link to="/play/quests" className="flex-1">
+                  <Link to={`/play/quests?tab=packages&pkg=${encodeURIComponent(pkg.id)}`} className="flex-1">
                     <Button variant="primary" size="sm" fullWidth>
                       Tiếp Tục
                     </Button>

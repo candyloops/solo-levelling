@@ -12,7 +12,7 @@ export const TEAM_MEMBERS: TeamMember[] = [
     id: 'member-01',
     name: 'Thành viên 01 (Trưởng Nhóm)',
     role: 'Product Lead & Architecture',
-    bio: 'Chịu trách nhiệm định hình tầm nhìn sản phẩm SOLO LEVELLING, thiết kế luồng người dùng và kiến trúc hệ thống ledger.',
+    bio: 'Chịu trách nhiệm định hình tầm nhìn sản phẩm SOLO LEVELING, thiết kế luồng người dùng và kiến trúc hệ thống ledger.',
     favoriteQuest: 'Morning Spawn',
     avatarUrl: '/assets/team/member-01.jpg',
   },

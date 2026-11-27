@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'cyan' | 'gold' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'cyan' | 'gold' | 'rose' | 'danger' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   fullWidth?: boolean;
   isLoading?: boolean;
@@ -34,6 +34,8 @@ export const Button: React.FC<ButtonProps> = ({
       'bg-gradient-to-r from-teal-500 to-sky-500 hover:from-teal-400 hover:to-sky-400 text-slate-950 font-bold shadow-[0_6px_20px_rgba(45,212,191,0.28)] border border-teal-200/50',
     gold:
       'bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 font-bold shadow-[0_6px_20px_rgba(251,191,36,0.3)] border border-amber-200/70',
+    rose:
+      'bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-400 hover:to-pink-400 text-white font-bold shadow-[0_6px_20px_rgba(244,63,94,0.32)] border border-rose-200/50',
     secondary:
       'bg-[#172242]/90 hover:bg-[#1E2C54] text-slate-100 border border-indigo-200/20 hover:border-cyan-300/45 shadow-sm',
     danger:

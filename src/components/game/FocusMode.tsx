@@ -8,8 +8,6 @@ import { ActiveTaskState } from '../../store/types.js';
 
 type TransitionPhase =
   | 'idle'
-  | 'open-cover'
-  | 'open-uncover'
   | 'close-cover'
   | 'close-uncover';
 
@@ -165,7 +163,7 @@ export const FocusMode: React.FC = () => {
     }
   }, [focusAudioRef, clearScheduled]);
 
-  // Trigger opening transition when isOpen flips from false -> true
+  // Show FocusSession immediately when isOpen flips from false -> true (backdrop fades slowly via CSS)
   useEffect(() => {
     const wasOpen = prevIsOpenRef.current;
     prevIsOpenRef.current = isOpen;
@@ -173,44 +171,10 @@ export const FocusMode: React.FC = () => {
     if (!wasOpen && isOpen) {
       clearScheduled();
       pendingCloseActionRef.current = null;
-      const reduced = prefersReducedMotion();
-      setReducedMode(reduced);
-
-      if (reduced) {
-        setShowSession(false);
-        setPhase('open-cover');
-        animateReducedVeil(0, 1, 150);
-
-        const t1 = window.setTimeout(() => {
-          setShowSession(true);
-          setPhase('open-uncover');
-          animateReducedVeil(1, 0, 150);
-
-          const t2 = window.setTimeout(() => {
-            setPhase('idle');
-            setReducedOpacity(0);
-          }, 150);
-          timersRef.current.push(t2);
-        }, 150);
-        timersRef.current.push(t1);
-      } else {
-        setGridSpec(buildGridSpec());
-        setShowSession(false);
-        setPhase('open-cover');
-
-        // Step 1: tiles appear & scale 0->1.05 (350ms each, spread across 0.7s total)
-        const t1 = window.setTimeout(() => {
-          setShowSession(true);
-          setPhase('open-uncover');
-
-          // Step 2: tiles disappear in a new random order over 0.6s
-          const t2 = window.setTimeout(() => {
-            setPhase('idle');
-          }, 600);
-          timersRef.current.push(t2);
-        }, 700);
-        timersRef.current.push(t1);
-      }
+      setReducedMode(prefersReducedMotion());
+      setReducedOpacity(0);
+      setPhase('idle');
+      setShowSession(true);
       return;
     }
 
@@ -221,7 +185,7 @@ export const FocusMode: React.FC = () => {
       setPhase('idle');
       setReducedOpacity(0);
     }
-  }, [isOpen, phase, clearScheduled, animateReducedVeil]);
+  }, [isOpen, phase, clearScheduled]);
 
   const requestCloseWithTransition = useCallback(
     (actionAfterCover: () => void) => {
@@ -254,20 +218,25 @@ export const FocusMode: React.FC = () => {
         setGridSpec(buildGridSpec());
         setPhase('close-cover');
 
-        // Close Step 1: black squares cover screen in 0.45s
+        // Close Step 1: black squares cover screen (~0.9s: 450ms stagger + 450ms tile animation)
         const t1 = window.setTimeout(() => {
           const fn = pendingCloseActionRef.current;
           pendingCloseActionRef.current = null;
           setShowSession(false);
           fn?.();
-          setPhase('close-uncover');
 
-          // Close Step 2: black squares disappear randomly in 0.45s
-          const t2 = window.setTimeout(() => {
-            setPhase('idle');
-          }, 450);
-          timersRef.current.push(t2);
-        }, 450);
+          // Close Step 2: hold solid black screen ~150ms before uncovering
+          const tHold = window.setTimeout(() => {
+            setPhase('close-uncover');
+
+            // Close Step 3: black squares disappear randomly (~0.9s: 450ms stagger + 450ms tile animation)
+            const t2 = window.setTimeout(() => {
+              setPhase('idle');
+            }, 920);
+            timersRef.current.push(t2);
+          }, 150);
+          timersRef.current.push(tHold);
+        }, 920);
         timersRef.current.push(t1);
       }
     },
@@ -332,22 +301,9 @@ function FocusTransitionOverlay({
   reducedMode: boolean;
   reducedOpacity: number;
 }) {
-  const isCovering = phase === 'open-cover' || phase === 'close-cover';
-  const isOpenSequence = phase === 'open-cover' || phase === 'open-uncover';
-  const tileDuration = isCovering
-    ? isOpenSequence
-      ? 350
-      : 225
-    : isOpenSequence
-    ? 250
-    : 225;
-  const staggerSpan = isCovering
-    ? isOpenSequence
-      ? 350
-      : 225
-    : isOpenSequence
-    ? 350
-    : 225;
+  const isCovering = phase === 'close-cover';
+  const tileDuration = 450;
+  const staggerSpan = 450;
   const order = isCovering ? gridSpec.coverOrder : gridSpec.uncoverOrder;
   const denom = Math.max(1, gridSpec.total - 1);
 

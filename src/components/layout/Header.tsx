@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed, onToggleSide
             {/* Cart Icon with Badge */}
             <Link
               to="/cart"
-              className="relative p-2 rounded-xl bg-[#162040]/85 border border-indigo-200/15 hover:border-cyan-300/50 text-slate-200 hover:text-white transition-all min-w-[44px] min-h-[44px] flex items-center justify-center cursor-pointer"
+              className="relative p-2 rounded-xl bg-[#162040]/85 border border-indigo-200/15 hover:border-cyan-300/50 text-slate-200 hover:text-white transition-all min-w-[44px] min-h-[44px] inline-flex items-center justify-center cursor-pointer"
               aria-label={`Giỏ hàng mở khóa (${cartCount} gói)`}
             >
               <ShoppingBag className="w-5 h-5" />
@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed, onToggleSide
             <button
               type="button"
               onClick={() => setIsShareOpen(true)}
-              className="hidden sm:flex items-center justify-center p-2 rounded-xl bg-[#162040]/85 border border-indigo-200/15 hover:border-cyan-300/50 text-slate-200 hover:text-white transition-all min-w-[44px] min-h-[44px] cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center p-2 rounded-xl bg-[#162040]/85 border border-indigo-200/15 hover:border-cyan-300/50 text-slate-200 hover:text-white transition-all min-w-[44px] min-h-[44px] cursor-pointer"
               title="Chia sẻ & Quét mã QR"
               aria-label="Chia sẻ ứng dụng"
             >
@@ -98,11 +98,12 @@ export const Header: React.FC<HeaderProps> = ({ isSidebarCollapsed, onToggleSide
               <button
                 type="button"
                 onClick={() => setIsUserMenuOpen(prev => !prev)}
-                className="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full bg-[#162040]/90 border border-indigo-300/25 hover:border-cyan-300/55 transition-all select-none cursor-pointer"
+                className="inline-flex items-center justify-center gap-0 md:gap-2 p-0 md:p-1 md:pl-1.5 md:pr-2.5 w-11 h-11 md:w-auto md:h-auto rounded-full bg-[#162040]/90 border border-indigo-300/25 hover:border-cyan-300/55 transition-all select-none cursor-pointer"
                 aria-label="Menu điều hướng và cá nhân"
                 aria-expanded={isUserMenuOpen}
               >
-                <span className="hidden md:block"><CharacterStage size="mini" /></span><Menu className="w-5 h-5 md:hidden" />
+                <span className="hidden md:block"><CharacterStage size="mini" /></span>
+                <Menu className="w-5 h-5 md:hidden" />
                 <div className="flex flex-col text-left leading-tight hidden xs:block">
                   <span className="text-caption text-cyan-300 uppercase font-semibold font-pixel">
                     LV.{levelProg.level}

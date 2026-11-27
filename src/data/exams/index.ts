@@ -61,10 +61,10 @@ export const EXAMS: ExamDef[] = [
       },
       {
         id: 'py-q06',
-        question: 'Kết quả của len("SOLO LEVELLING".split()) là bao nhiêu?',
+        question: 'Kết quả của len("SOLO LEVELING".split()) là bao nhiêu?',
         options: ['1', '2', '14', '15'],
         correctIndex: 1,
-        explanation: 'split() mặc định tách chuỗi theo khoảng trắng, trả về [\'SOLO\', \'LEVELLING\'] có độ dài là 2.',
+        explanation: 'split() mặc định tách chuỗi theo khoảng trắng, trả về [\'SOLO\', \'LEVELING\'] có độ dài là 2.',
         topic: 'String',
         difficulty: 'Normal',
       },

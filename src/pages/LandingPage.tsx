@@ -107,7 +107,7 @@ export const LandingPage: React.FC = () => {
       <section className="welcome-section space-y-6">
         <div className="text-center space-y-2">
           <h2 className="text-2xl sm:text-3xl font-extrabold font-heading text-slate-100 uppercase">
-            Vì Sao Sinh Viên Yêu Thích Solo Levelling?
+            Vì Sao Sinh Viên Yêu Thích Solo Leveling?
           </h2>
           <p className="text-caption sm:text-body text-slate-400">
             Giải quyết triệt để vấn đề trì hoãn và quá tải bằng cơ chế game hóa thông minh
@@ -265,7 +265,7 @@ export const LandingPage: React.FC = () => {
         </div>
 
         <p className="max-w-md mx-auto text-slate-500">
-          SOLO LEVELLING © {BRAND.year}.
+          SOLO LEVELING © {BRAND.year}.
         </p>
       </footer>
     </div>

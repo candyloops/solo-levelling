@@ -79,7 +79,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         subtitle={
           !charExists && hasNickname
             ? 'Bộ nhân vật đã được cập nhật. Hãy chọn lại bạn đồng hành, mọi tiến trình và XP của bạn vẫn được giữ nguyên vẹn!'
-            : 'Hãy chọn bạn đồng hành và đặt danh xưng để bắt đầu hành trình Solo Levelling!'
+            : 'Hãy chọn bạn đồng hành và đặt danh xưng để bắt đầu hành trình Solo Leveling!'
         }
       />
     </div>

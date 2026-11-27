@@ -26,6 +26,6 @@ export const FAQ_LIST: FaqItem[] = [
   },
   {
     question: 'Ngoại trang và trang phục trong Tủ đồ có tăng chỉ số hay XP không?',
-    answer: 'Không. Ngoại trang và trang phục trong SOLO LEVELLING thuần túy mang tính thẩm mỹ và thể hiện phong cách của bạn. Ngoại trang không bán bằng tiền hay XP, chỉ có thể mở khóa bằng nỗ lực thật: tăng level, đạt chuỗi streak và vượt qua các thử thách.',
+    answer: 'Không. Ngoại trang và trang phục trong SOLO LEVELING thuần túy mang tính thẩm mỹ và thể hiện phong cách của bạn. Ngoại trang không bán bằng tiền hay XP, chỉ có thể mở khóa bằng nỗ lực thật: tăng level, đạt chuỗi streak và vượt qua các thử thách.',
   },
 ];

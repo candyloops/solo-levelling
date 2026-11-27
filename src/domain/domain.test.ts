@@ -1074,6 +1074,31 @@ test('matchesCategory: handles exact, substrings, and semantic aliases between d
   assert.equal(matchesCategory('Code & Technology', 'health'), false);
   assert.equal(matchesCategory('Health', 'code & technology'), false);
   assert.equal(matchesCategory('Personal Growth', 'academic'), false);
+  assert.equal(matchesCategory('Learning & Knowledge', 'University & AI'), false);
+  assert.equal(matchesCategory('University & AI', 'Learning & Knowledge'), false);
+});
+
+test('matchesCategory: package category filter matches only quests of that category with exact counts', () => {
+  const allPkgTasks = QUEST_PACKAGES.flatMap(pkg => pkg.tasks.map(t => ({ ...t, packageId: pkg.id })));
+  const uniquePackageCategories = Array.from(new Set(allPkgTasks.map(t => t.category)));
+
+  for (const cat of uniquePackageCategories) {
+    const expected = allPkgTasks.filter(t => t.category === cat);
+    const filtered = allPkgTasks.filter(t => matchesCategory(t.category, cat));
+    assert.equal(filtered.length, expected.length, `Category "${cat}" count mismatch`);
+    assert.deepEqual(
+      filtered.map(t => t.id),
+      expected.map(t => t.id)
+    );
+  }
+
+  const learningFiltered = allPkgTasks.filter(t => matchesCategory(t.category, 'Learning & Knowledge'));
+  assert.equal(learningFiltered.length, 7);
+  assert.ok(learningFiltered.every(t => t.packageId === 'pkg-nerd-mode'));
+
+  const universityFiltered = allPkgTasks.filter(t => matchesCategory(t.category, 'University & AI'));
+  assert.equal(universityFiltered.length, 7);
+  assert.ok(universityFiltered.every(t => t.packageId === 'pkg-ai-hcmus-er'));
 });
 
 test('Package task: START_TASK puts task into activeTasks and is accessible as in-progress', () => {

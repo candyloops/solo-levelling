@@ -177,9 +177,14 @@ export function matchesCategory(itemCategory: string | undefined, filterCategory
   }
 
   // 4. Semantic group synonyms:
-  // Academic / Study / University / Learning
-  const academicTerms = ['academic', 'learning', 'knowledge', 'university', 'học tập', 'kiến thức'];
-  if (academicTerms.some(t => item.includes(t)) && academicTerms.some(t => filter.includes(t))) {
+  // Broad 'Academic' bridges to 'Learning & Knowledge' and 'University & AI',
+  // while keeping 'Learning & Knowledge' and 'University & AI' distinct from each other.
+  const isAcademicBroad = (s: string) => ['academic', 'học tập', 'kiến thức'].some(t => s.includes(t));
+  const isAcademicSub = (s: string) => ['learning', 'knowledge', 'university'].some(t => s.includes(t));
+  if (
+    (isAcademicBroad(item) && (isAcademicBroad(filter) || isAcademicSub(filter))) ||
+    (isAcademicBroad(filter) && isAcademicSub(item))
+  ) {
     return true;
   }
 

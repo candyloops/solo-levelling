@@ -4,7 +4,7 @@ import { Action, gameReducer } from './reducer.js';
 import { loadStateFromStorage, saveStateToStorage, cancelPendingStateSave, STORAGE_KEY } from './persistence.js';
 import { msUntilVietnamMidnight as getMsUntilNextMidnight } from '../domain/vietnamCalendar.js';
 import { getGearBlob, getCharBlob } from './indexedDb.js';
-import { resolveFocusTask } from '../domain/focusTask.js';
+import { resolveFocusTask, getFocusTrack, getFocusVolume } from '../domain/focusTask.js';
 
 interface GameContextValue {
   state: GameState;
@@ -216,6 +216,14 @@ export const GameProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setFocusTaskId(questId);
     const audio = focusAudioRef.current;
     if (audio) {
+      const track = getFocusTrack(questId);
+      const resolvedTrack =
+        typeof window !== 'undefined' ? new URL(track, window.location.href).href : track;
+      if (audio.getAttribute('src') !== track && audio.src !== resolvedTrack) {
+        audio.pause();
+        audio.src = track;
+      }
+      audio.volume = getFocusVolume(track);
       audio.muted = false;
       if (audio.paused) {
         try {

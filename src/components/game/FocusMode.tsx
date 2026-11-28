@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import { Check, Pause, Volume2, VolumeX } from 'lucide-react';
 import { useGame } from '../../store/GameContext.js';
-import { resolveFocusTask } from '../../domain/focusTask.js';
+import { resolveFocusTask, getFocusTrack, getFocusVolume } from '../../domain/focusTask.js';
 import { formatTaskTime, getElapsedTaskSeconds } from '../../domain/taskWorkflow.js';
 import { ActiveTaskState } from '../../store/types.js';
 
@@ -24,6 +24,7 @@ interface SessionSnapshot {
   key: string;
   title: string;
   active: ActiveTaskState;
+  track: string;
 }
 
 function prefersReducedMotion(): boolean {
@@ -100,6 +101,7 @@ export const FocusMode: React.FC = () => {
       key: `${focusTaskId}:${active.startedAt}`,
       title: task.title,
       active,
+      track: getFocusTrack(focusTaskId),
     };
   }
 
@@ -245,19 +247,20 @@ export const FocusMode: React.FC = () => {
 
   const sessionData =
     isOpen && task && active && focusTaskId
-      ? { key: `${focusTaskId}:${active.startedAt}`, title: task.title, active }
+      ? { key: `${focusTaskId}:${active.startedAt}`, title: task.title, active, track: getFocusTrack(focusTaskId) }
       : snapshotRef.current;
 
   const isClosing = phase === 'close-cover';
 
   return (
     <>
-      <audio ref={focusAudioRef} src="/assets/focus/ambient.m4a" loop preload="none" aria-hidden="true" />
+      <audio ref={focusAudioRef} loop preload="none" aria-hidden="true" />
       {showSession && sessionData ? (
         <FocusSession
           key={sessionData.key}
           title={sessionData.title}
           active={sessionData.active}
+          track={sessionData.track}
           musicRef={focusAudioRef}
           isClosing={isClosing}
           onComplete={() => {
@@ -360,6 +363,7 @@ function FocusTransitionOverlay({
 function FocusSession({
   title,
   active,
+  track,
   musicRef,
   isClosing = false,
   onComplete,
@@ -367,6 +371,7 @@ function FocusSession({
 }: {
   title: string;
   active: ActiveTaskState;
+  track: string;
   musicRef: React.RefObject<HTMLAudioElement | null>;
   isClosing?: boolean;
   onComplete: () => void;
@@ -389,6 +394,13 @@ function FocusSession({
   useEffect(() => {
     const element = musicRef.current;
     if (!element) return;
+    const resolvedTrack =
+      typeof window !== 'undefined' ? new URL(track, window.location.href).href : track;
+    if (element.getAttribute('src') !== track && element.src !== resolvedTrack) {
+      element.pause();
+      element.src = track;
+    }
+    element.volume = getFocusVolume(track);
     const onVolumeChange = () => setMuted(element.muted);
     element.addEventListener('volumechange', onVolumeChange);
     element.muted = false;
@@ -402,7 +414,7 @@ function FocusSession({
     return () => {
       element.removeEventListener('volumechange', onVolumeChange);
     };
-  }, [musicRef]);
+  }, [musicRef, track]);
 
   useEffect(() => {
     const shell = document.querySelector<HTMLElement>('.app-shell');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {resolveFocusTask} from './focusTask.ts';
+import {resolveFocusTask, getFocusTrack, getFocusVolume} from './focusTask.ts';
 import {getDefaultState} from '../store/persistence.ts';
 import {gameReducer} from '../store/reducer.ts';
 import {DAILY_QUESTS} from '../data/dailyQuests.ts';
@@ -56,6 +56,26 @@ test('Event task replay clears activeTasks entry without granting duplicate XP',
  s=gameReducer(s,{type:'START_TASK',payload:{questId:task.id}},new Date(+now+10000)).state;
  assert.ok(s.activeTasks[task.id]);
  s=gameReducer(s,{type:'COMPLETE_EVENT_TASK',payload:{eventId:event.id,taskId:task.id}},new Date(+now+15000)).state;
- assert.equal(s.activeTasks[task.id],undefined);
- assert.equal(selectTotalXp(s),xpAfterFirst);
+  assert.equal(s.activeTasks[task.id],undefined);
+  assert.equal(selectTotalXp(s),xpAfterFirst);
+});
+test('getFocusTrack maps gym-rat, main-character-arc, and deadline-survivor to energetic.mp3 (0.75 vol) and others to ambient.m4a (1.0 vol)',()=>{
+ const gymTask=QUEST_PACKAGES.find(p=>p.id==='pkg-gym-rat')!.tasks[0];
+ const mainCharTask=QUEST_PACKAGES.find(p=>p.id==='pkg-main-character-arc')!.tasks[0];
+ const deadlineTask=QUEST_PACKAGES.find(p=>p.id==='pkg-deadline-survivor')!.tasks[0];
+ const nerdTask=QUEST_PACKAGES.find(p=>p.id==='pkg-nerd-mode')!.tasks[0];
+ const dailyTask=DAILY_QUESTS[0];
+ const gymTrack=getFocusTrack(gymTask.id);
+ const mainCharTrack=getFocusTrack(mainCharTask.id);
+ const deadlineTrack=getFocusTrack(deadlineTask.id);
+ const nerdTrack=getFocusTrack(nerdTask.id);
+ const dailyTrack=getFocusTrack(dailyTask.id);
+ assert.equal(gymTrack,'/assets/focus/energetic.mp3');
+ assert.equal(mainCharTrack,'/assets/focus/energetic.mp3');
+ assert.equal(deadlineTrack,'/assets/focus/energetic.mp3');
+ assert.equal(nerdTrack,'/assets/focus/ambient.m4a');
+ assert.equal(dailyTrack,'/assets/focus/ambient.m4a');
+ assert.equal(getFocusVolume(gymTrack),0.75);
+ assert.equal(getFocusVolume(deadlineTrack),0.75);
+ assert.equal(getFocusVolume(nerdTrack),1.0);
 });
